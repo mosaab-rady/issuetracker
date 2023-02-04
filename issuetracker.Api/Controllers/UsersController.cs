@@ -138,7 +138,7 @@ public class UsersController : ControllerBase
 
 	// 7) Edit Roles for users
 	[HttpPost("{userId}/editroles")]
-	public async Task<IActionResult> EditRolesInUser(List<AssignRoleDto> assignRoleDtos, string userId)
+	public async Task<ActionResult<List<string>>> EditRolesInUser(List<AssignRoleDto> assignRoleDtos, string userId)
 	{
 		AppUser appUser = await userManager.FindByIdAsync(userId);
 
@@ -174,7 +174,7 @@ public class UsersController : ControllerBase
 
 		userRoles = (await userManager.GetRolesAsync(appUser)).ToList();
 
-		return Ok(userRoles);
+		return userRoles;
 	}
 
 	// 8) Get Roles In User
