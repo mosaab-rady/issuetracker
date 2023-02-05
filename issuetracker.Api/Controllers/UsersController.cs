@@ -1,6 +1,7 @@
 using AutoMapper;
 using issuetracker.Dtos;
 using issuetracker.Entities;
+using issuetracker.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,12 +16,14 @@ public class UsersController : ControllerBase
 {
 	private readonly UserManager<AppUser> userManager;
 	private readonly RoleManager<IdentityRole> roleManager;
+	private readonly IProjectsService projectsService;
 	private readonly IMapper mapper;
-	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper)
+	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper, IProjectsService projectsService)
 	{
 		this.userManager = userManager;
 		this.roleManager = roleManager;
 		this.mapper = mapper;
+		this.projectsService = projectsService;
 	}
 
 
@@ -196,4 +199,55 @@ public class UsersController : ControllerBase
 
 	}
 
+
+
+
+	// 9) edit projects
+	[HttpPost("{userId}/editprojects")]
+	public async Task<ActionResult<List<ProjectDto>>> EditProjectsForUser(List<AssignProjectDto> assignProjectDtos, string userId)
+	{
+		AppUser appUser = await userManager.Users.Include(user => user.AssignedProjects)
+			.SingleOrDefaultAsync(user => user.Id == userId);
+
+		if (appUser is null)
+		{
+			return Problem(
+			detail: $"No user found with this Id '{userId}'.",
+			statusCode: StatusCodes.Status404NotFound);
+		}
+
+
+
+
+		foreach (AssignProjectDto assignProjectDto in assignProjectDtos)
+		{
+			Project project = await projectsService.GetProjectByIdAsync(Guid.Parse(assignProjectDto.ProjectId));
+
+			if (project is null)
+			{
+				return Problem(detail: $"No project found with this Id '{assignProjectDto.ProjectId}'", statusCode
+				: StatusCodes.Status404NotFound);
+			}
+
+
+			if (assignProjectDto.IsSelected && !appUser.AssignedProjects.Contains(project))
+			{
+				await projectsService.AssignUser(appUser, project.Id);
+			}
+			else if (!assignProjectDto.IsSelected && appUser.AssignedProjects.Contains(project))
+			{
+				await projectsService.UnAssignUser(appUser, project.Id);
+			}
+
+		}
+
+		appUser = await userManager.Users.Include(user => user.AssignedProjects)
+			.SingleOrDefaultAsync(user => user.Id == userId);
+
+		List<ProjectDto> projectDtos = mapper.Map<List<ProjectDto>>(appUser.AssignedProjects);
+
+		return projectDtos;
+
+
+	}
 }
