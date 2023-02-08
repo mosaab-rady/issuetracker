@@ -184,7 +184,7 @@ public class ProjectsController : ControllerBase
 	// 7) Edit Users In Project
 	[HttpPost("{projectId}/EditUsers")]
 	[Authorize(Roles = "manager")]
-	public async Task<IActionResult> EditUsersInProject(List<AssignUserDto> assignUserDtos, Guid projectId)
+	public async Task<ActionResult<List<UserDto>>> EditUsersInProject(List<AssignUserDto> assignUserDtos, Guid projectId)
 	{
 		Project project = await projectsService.GetProjectByIdAsync(projectId);
 
@@ -222,7 +222,12 @@ public class ProjectsController : ControllerBase
 
 		List<UserDto> userDtos = mapper.Map<List<UserDto>>(UsersInProject);
 
-		return Ok(userDtos);
+		foreach (var user in userDtos)
+		{
+			user.Roles = (await userManager.GetRolesAsync(mapper.Map<AppUser>(user))).ToList();
+		}
+
+		return userDtos;
 	}
 
 
