@@ -140,7 +140,7 @@ public class IssuesController : ControllerBase
 	// 6) Edit Users in Issue
 	[HttpPost("{issueId}/editusers")]
 	[Authorize(Roles = "manager")]
-	public async Task<IActionResult> EditUsersInIssue(List<AssignUserDto> assignUserDtos, Guid issueId)
+	public async Task<ActionResult<List<UserDto>>> EditUsersInIssue(List<AssignUserDto> assignUserDtos, Guid issueId)
 	{
 		Issue issue = await issuesService.GetIssueByIdAsync(issueId);
 
@@ -190,7 +190,12 @@ public class IssuesController : ControllerBase
 
 		List<UserDto> userDtos = mapper.Map<List<UserDto>>(usersInIssue);
 
-		return Ok(userDtos);
+		foreach (var user in userDtos)
+		{
+			user.Roles = (await userManager.GetRolesAsync(mapper.Map<AppUser>(user))).ToList();
+		}
+
+		return userDtos;
 	}
 
 
@@ -375,7 +380,7 @@ public class IssuesController : ControllerBase
 
 	// 13) close Issue
 	[HttpPost("{id}/close")]
-	public async Task<ActionResult<IssueDto>> CloseIssue(Guid id)
+	public async Task<ActionResult<IssueDto>> CloseIssue(CloseIssueDto closeIssueDto, Guid id)
 	{
 		Issue issue = await issuesService.GetIssueByIdAsync(id);
 
@@ -388,6 +393,7 @@ public class IssuesController : ControllerBase
 
 		issue.Status = Status.Closed;
 		issue.ActualResolutionDate = DateTime.UtcNow;
+		issue.ResoliotionSummary = closeIssueDto.ResolutionSummary;
 
 		await issuesService.UpdateIssueByIdAsync(id, issue);
 
