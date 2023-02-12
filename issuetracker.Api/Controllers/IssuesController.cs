@@ -136,6 +136,34 @@ public class IssuesController : ControllerBase
 		return NoContent();
 	}
 
+	// get users that can be assigned to user
+	[HttpGet("{issueId}/usersthatcanbeassigned")]
+	[Authorize(Roles = "manager")]
+	public async Task<ActionResult<List<UserDto>>> GetUsersThatCanBeAssignedToIssue(Guid issueId)
+	{
+		Issue issue = await issuesService.GetIssueByIdAsync(issueId);
+
+		if (issue is null)
+		{
+			return Problem(
+				detail: $"No issue found with this Id '{issueId}'",
+				statusCode: StatusCodes.Status404NotFound);
+		}
+
+		List<AppUser> usersThatCanBeAssignedToThisIssue = await projectsService.GetUsersInProjectAsync(issue.Project.Id);
+
+
+		List<UserDto> userDtos = mapper.Map<List<UserDto>>(usersThatCanBeAssignedToThisIssue);
+
+		foreach (var user in userDtos)
+		{
+			user.Roles = (await userManager.GetRolesAsync(mapper.Map<AppUser>(user))).ToList();
+		}
+
+		return userDtos;
+
+	}
+
 
 	// 6) Edit Users in Issue
 	[HttpPost("{issueId}/editusers")]
