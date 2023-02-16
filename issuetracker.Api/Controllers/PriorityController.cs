@@ -23,13 +23,13 @@ public class PriorityController : ControllerBase
 
 	// 1) get all Priorities
 	[HttpGet]
-	public async Task<IActionResult> GetAllPriorities()
+	public async Task<IEnumerable<PriorityDto>> GetAllPriorities()
 	{
 		IEnumerable<Priority> priorities = await priorityService.GetAllPrioritiesAsync();
 
 		IEnumerable<PriorityDto> priorityDtos = mapper.Map<IEnumerable<PriorityDto>>(priorities);
 
-		return Ok(priorityDtos);
+		return priorityDtos;
 	}
 
 
@@ -55,7 +55,7 @@ public class PriorityController : ControllerBase
 
 	// 3) Create Priority
 	[HttpPost]
-	public async Task<IActionResult> CreatePriority(CreatePriorityDto model)
+	public async Task<ActionResult<PriorityDto>> CreatePriority(CreatePriorityDto model)
 	{
 		Priority priority = mapper.Map<Priority>(model);
 
