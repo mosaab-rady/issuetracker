@@ -108,6 +108,7 @@ public class IssuesController : ControllerBase
 		issue.Title = updateIssueDto.Title;
 		issue.Description = updateIssueDto.Description;
 		issue.TargetResolutionDate = updateIssueDto.TargetResolutionDate.ToUniversalTime();
+		issue.ResoliotionSummary = updateIssueDto.ResoliotionSummary;
 
 		await issuesService.UpdateIssueByIdAsync(issue.Id, issue);
 
@@ -327,7 +328,7 @@ public class IssuesController : ControllerBase
 	// 11) Update Issue Priority
 	[HttpPost("{issueId}/Priority")]
 	[Authorize(Roles = "manager")]
-	public async Task<IActionResult> UpdateIssuePriority(AssignPriorityDto assignPriorityDto, Guid issueId)
+	public async Task<ActionResult<IssueDto>> UpdateIssuePriority(AssignPriorityDto assignPriorityDto, Guid issueId)
 	{
 		Issue issue = await issuesService.GetIssueByIdAsync(issueId);
 
