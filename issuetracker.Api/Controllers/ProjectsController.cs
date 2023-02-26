@@ -156,6 +156,7 @@ public class ProjectsController : ControllerBase
 
 	// 6) get users assigned to project
 	[HttpGet("{projectId}/users")]
+		[Authorize(Roles = "manager")]
 	public async Task<ActionResult<List<UserDto>>> GetUsersInProject(Guid projectId)
 	{
 		Project project = await projectsService.GetProjectByIdAsync(projectId);
@@ -233,6 +234,7 @@ public class ProjectsController : ControllerBase
 
 	// 8) Get Issues In Project
 	[HttpGet("{projectId}/issues")]
+		[Authorize(Roles = "manager")]
 	public async Task<ActionResult<List<IssueDto>>> GetIssuesInProject(Guid projectId)
 	{
 		Project project = await projectsService.GetProjectByIdAsync(projectId);
