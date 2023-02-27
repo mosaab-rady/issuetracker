@@ -17,13 +17,15 @@ public class UsersController : ControllerBase
 	private readonly UserManager<AppUser> userManager;
 	private readonly RoleManager<IdentityRole> roleManager;
 	private readonly IProjectsService projectsService;
+	private readonly IIssuesService issuesService;
 	private readonly IMapper mapper;
-	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper, IProjectsService projectsService)
+	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper, IProjectsService projectsService, IIssuesService issuesService)
 	{
 		this.userManager = userManager;
 		this.roleManager = roleManager;
 		this.mapper = mapper;
 		this.projectsService = projectsService;
+		this.issuesService = issuesService;
 	}
 
 
@@ -66,6 +68,7 @@ public class UsersController : ControllerBase
 
 	// 3) get issues assigned to user
 	[HttpGet("{userId}/issues")]
+	[AllowAnonymous]
 	public async Task<ActionResult<List<IssueDto>>> GetIssuesAssignedToUser(string userId)
 	{
 		AppUser appUser = await userManager.Users
@@ -88,6 +91,27 @@ public class UsersController : ControllerBase
 
 		return issueDtos;
 
+	}
+
+
+	[HttpGet("{userId}/issuesReportedByUser")]
+	[AllowAnonymous]
+	public async Task<ActionResult<List<IssueDto>>> GetIssuesReportedByUser(Guid userId)
+	{
+		AppUser appUser = await userManager.FindByIdAsync(userId.ToString());
+
+		if (appUser is null)
+		{
+			return Problem(
+				detail: $"No user found with this Id {userId}",
+				statusCode: StatusCodes.Status404NotFound);
+		}
+
+		IEnumerable<Issue> issues = await issuesService.GetIssuesReportedByUser(appUser.Email);
+
+		List<IssueDto> issueDtos = mapper.Map<List<IssueDto>>(issues);
+
+		return issueDtos;
 	}
 
 	// 4) get projects assigned to user
