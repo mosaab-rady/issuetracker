@@ -167,7 +167,19 @@ public class AccountController : ControllerBase
 
 
 		// send Email
-		await emailSender.SendConfirmationLink(user.Email, confiramtionLink);
+		try
+		{
+			await emailSender.SendConfirmationLink(user.Email, confiramtionLink);
+		}
+		catch (System.Exception)
+		{
+			await userManager.DeleteAsync(user);
+			await s3Client.DeleteImage(user.Image);
+
+			return Problem(
+				detail: "we can not send you a verification email please try later!!",
+				statusCode: StatusCodes.Status500InternalServerError);
+		}
 
 		return Ok(new
 		{
