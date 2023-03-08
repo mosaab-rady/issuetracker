@@ -1,4 +1,5 @@
 using AutoMapper;
+using issuetracker.Aws;
 using issuetracker.Dtos;
 using issuetracker.Entities;
 using issuetracker.Services;
@@ -19,13 +20,15 @@ public class UsersController : ControllerBase
 	private readonly IProjectsService projectsService;
 	private readonly IIssuesService issuesService;
 	private readonly IMapper mapper;
-	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper, IProjectsService projectsService, IIssuesService issuesService)
+	private readonly IS3Client s3Client;
+	public UsersController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager, IMapper mapper, IProjectsService projectsService, IIssuesService issuesService, IS3Client s3Client)
 	{
 		this.userManager = userManager;
 		this.roleManager = roleManager;
 		this.mapper = mapper;
 		this.projectsService = projectsService;
 		this.issuesService = issuesService;
+		this.s3Client = s3Client;
 	}
 
 
@@ -153,7 +156,7 @@ public class UsersController : ControllerBase
 		{
 			return Problem();
 		}
-
+		await s3Client.DeleteImage(appUser.Image);
 		return NoContent();
 	}
 
