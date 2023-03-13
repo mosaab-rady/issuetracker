@@ -21,7 +21,11 @@ public class PostgresContext : IdentityDbContext<AppUser>
 	public DbSet<Tag> Tags { get; set; }
 
 	public DbSet<Priority> Priority { get; set; }
+
 	public DbSet<Comment> Comments { get; set; }
+
+	public DbSet<Notification> Notifications { get; set; }
+
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 
@@ -54,6 +58,11 @@ public class PostgresContext : IdentityDbContext<AppUser>
 		{
 			entity.Property(e => e.Id)
 			.HasDefaultValueSql("uuid_generate_v4()");
+		});
+
+		modelBuilder.Entity<Notification>(entity =>
+		{
+			entity.Property(e => e.Id).HasDefaultValueSql("uuid_generate_v4()");
 		});
 
 	}

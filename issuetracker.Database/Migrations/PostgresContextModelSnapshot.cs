@@ -17,7 +17,7 @@ namespace issuetracker.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.9")
+                .HasAnnotation("ProductVersion", "6.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "uuid-ossp");
@@ -272,6 +272,49 @@ namespace issuetracker.Database.Migrations
                         .HasDatabaseName("ix_issues_project_id");
 
                     b.ToTable("issues", (string)null);
+                });
+
+            modelBuilder.Entity("issuetracker.Entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("uuid_generate_v4()");
+
+                    b.Property<int>("CreatedIn")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_in");
+
+                    b.Property<Guid>("CreatedInId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_in_id");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<bool>("Seen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("seen");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("ToUserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("to_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("ToUserId")
+                        .HasDatabaseName("ix_notifications_to_user_id");
+
+                    b.ToTable("notifications", (string)null);
                 });
 
             modelBuilder.Entity("issuetracker.Entities.Priority", b =>
@@ -624,6 +667,18 @@ namespace issuetracker.Database.Migrations
                     b.Navigation("Priority");
 
                     b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("issuetracker.Entities.Notification", b =>
+                {
+                    b.HasOne("issuetracker.Entities.AppUser", "ToUser")
+                        .WithMany()
+                        .HasForeignKey("ToUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_users_to_user_id");
+
+                    b.Navigation("ToUser");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
