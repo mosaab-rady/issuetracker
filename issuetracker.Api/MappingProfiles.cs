@@ -29,5 +29,8 @@ public class MappingProfiles : Profile
 
 		CreateMap<IdentityRole, RoleDto>();
 		CreateMap<CreateRoleDto, IdentityRole>();
+
+		CreateMap<Notification, NotificationDto>()
+		.ForMember(notificationDto => notificationDto.CreatedInType, opt => opt.MapFrom(src => Enum.GetName(typeof(CreatedInType), src.CreatedIn)));
 	}
 }
