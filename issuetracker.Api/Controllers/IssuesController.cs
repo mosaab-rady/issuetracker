@@ -1,6 +1,7 @@
 using AutoMapper;
 using issuetracker.Dtos;
 using issuetracker.Entities;
+using issuetracker.notification;
 using issuetracker.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,9 @@ public class IssuesController : ControllerBase
 	private readonly IPriorityService prioirityServices;
 	private readonly ITagsServices tagsServices;
 
-	public IssuesController(IIssuesService issuesService, IMapper mapper, IProjectsService projectsService, UserManager<AppUser> userManager, IPriorityService prioirityServices, ITagsServices tagsServices)
+	private readonly INotificationMethods notificationMethods;
+
+	public IssuesController(IIssuesService issuesService, IMapper mapper, IProjectsService projectsService, UserManager<AppUser> userManager, IPriorityService prioirityServices, ITagsServices tagsServices, INotificationMethods notificationMethods)
 	{
 		this.issuesService = issuesService;
 		this.mapper = mapper;
@@ -29,6 +32,7 @@ public class IssuesController : ControllerBase
 		this.userManager = userManager;
 		this.prioirityServices = prioirityServices;
 		this.tagsServices = tagsServices;
+		this.notificationMethods = notificationMethods;
 	}
 
 
@@ -84,6 +88,17 @@ public class IssuesController : ControllerBase
 		issue.CreatedBy = User.Identity.Name;
 
 		await issuesService.CreateIssueAsync(issue);
+
+		// send notification to managers
+		var managers = await userManager.GetUsersInRoleAsync("manager");
+		foreach (var manager in managers)
+		{
+			await notificationMethods.CreateNotification(
+				$"A new issue have been created in project {issue.Project.Name}",
+				CreatedInType.Issue,
+				issue.Id,
+				manager);
+		}
 
 		IssueDto issueDto = mapper.Map<IssueDto>(issue);
 
