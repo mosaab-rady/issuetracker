@@ -29,6 +29,7 @@
     <ProjectReference Include="..\issuetracker.ViewModels\issuetracker.ViewModels.csproj" />
     <ProjectReference Include="..\issuetracker.Dtos\issuetracker.Dtos.csproj" />
     <ProjectReference Include="..\issuetracker.Aws\issuetracker.Aws.csproj" />
+    <ProjectReference Include="..\issuetracker.notification\issuetracker.notification.csproj" />
   </ItemGroup>
 
 </Project>
