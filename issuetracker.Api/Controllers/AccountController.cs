@@ -4,6 +4,7 @@ using issuetracker.Aws;
 using issuetracker.Dtos;
 using issuetracker.Email;
 using issuetracker.Entities;
+using issuetracker.notification;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,9 @@ public class AccountController : ControllerBase
 	private readonly IMapper mapper;
 	private readonly IConfiguration configuration;
 	private readonly IS3Client s3Client;
+
+	private readonly INotificationMethods notificationMethods;
+
 	public AccountController(
 		UserManager<AppUser> userManager,
 		RoleManager<IdentityRole> roleManager,
@@ -28,7 +32,8 @@ public class AccountController : ControllerBase
 		IEmailSender emailSender,
 		IMapper mapper,
 		IConfiguration configuration,
-		IS3Client s3Client)
+		IS3Client s3Client,
+		INotificationMethods notificationMethods)
 	{
 		this.userManager = userManager;
 		this.roleManager = roleManager;
@@ -37,6 +42,7 @@ public class AccountController : ControllerBase
 		this.mapper = mapper;
 		this.configuration = configuration;
 		this.s3Client = s3Client;
+		this.notificationMethods = notificationMethods;
 	}
 
 	[HttpGet("isAuthenticted")]
@@ -180,6 +186,19 @@ public class AccountController : ControllerBase
 				detail: "we can not send you a verification email please try later!!",
 				statusCode: StatusCodes.Status500InternalServerError);
 		}
+
+
+		// send notification to managers
+		var managers = await userManager.GetUsersInRoleAsync("manager");
+		foreach (var manager in managers)
+		{
+			await notificationMethods.CreateNotification(
+				$"{user.FirstName} have signed up check him out.",
+				CreatedInType.User,
+				Guid.Parse(user.Id),
+				manager);
+		}
+
 
 		return Ok(new
 		{
