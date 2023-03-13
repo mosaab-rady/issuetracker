@@ -3,6 +3,7 @@ using issuetracker.Aws;
 using issuetracker.Database;
 using issuetracker.Email;
 using issuetracker.Entities;
+using issuetracker.notification;
 using issuetracker.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -65,9 +66,11 @@ builder.Services.AddScoped<IIssuesService, IssuesService>();
 builder.Services.AddScoped<ITagsServices, TagsService>();
 builder.Services.AddScoped<IPriorityService, PriorityService>();
 builder.Services.AddScoped<IcommentsService, CommentsService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 builder.Services.AddTransient<IS3Client, S3Client>();
+builder.Services.AddTransient<INotificationMethods, NotificationMethods>();
 
 
 builder.Services.ConfigureApplicationCookie(options =>
