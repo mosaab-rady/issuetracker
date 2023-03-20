@@ -94,7 +94,7 @@ public class IssuesController : ControllerBase
 		foreach (var manager in managers)
 		{
 			await notificationMethods.CreateNotification(
-				$"A new issue have been created in project {issue.Project.Name}",
+				$"{issue.CreatedBy} created issue `{issue.Title}` in project {issue.Project.Name}.",
 				CreatedInType.Issue,
 				issue.Id,
 				manager);
@@ -215,6 +215,15 @@ public class IssuesController : ControllerBase
 				if (assignUserDto.IsSelected && !usersInIssue.Contains(appUser))
 				{
 					await issuesService.AssignUser(appUser, issueId);
+
+					// send notification to the user telling him that he is assigned to issue
+					await notificationMethods.CreateNotification(
+						$"you have been assigned to issue `{issue.Title}`.",
+						CreatedInType.Issue,
+						issue.Id,
+						appUser);
+
+
 				}
 				else if (!assignUserDto.IsSelected && usersInIssue.Contains(appUser))
 				{
@@ -440,6 +449,18 @@ public class IssuesController : ControllerBase
 		issue.ResoliotionSummary = closeIssueDto.ResolutionSummary;
 
 		await issuesService.UpdateIssueByIdAsync(id, issue);
+
+		// send notification to managers
+
+		var managers = await userManager.GetUsersInRoleAsync("manager");
+		foreach (var manager in managers)
+		{
+			await notificationMethods.CreateNotification(
+				$"issue '{issue.Title}' is closed.",
+				CreatedInType.Issue,
+				issue.Id,
+				manager);
+		}
 
 		IssueDto issueDto = mapper.Map<IssueDto>(issue);
 
