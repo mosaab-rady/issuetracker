@@ -30,6 +30,7 @@
     <ProjectReference Include="..\issuetracker.Dtos\issuetracker.Dtos.csproj" />
     <ProjectReference Include="..\issuetracker.Aws\issuetracker.Aws.csproj" />
     <ProjectReference Include="..\issuetracker.notification\issuetracker.notification.csproj" />
+    <ProjectReference Include="..\issuetracker.Hubs\issuetracker.Hubs.csproj" />
   </ItemGroup>
 
 </Project>

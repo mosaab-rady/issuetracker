@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\issuetracker.Services\issuetracker.Services.csproj" />
     <ProjectReference Include="..\issuetracker.Entities\issuetracker.Entities.csproj" />
+    <ProjectReference Include="..\issuetracker.Hubs\issuetracker.Hubs.csproj" />
   </ItemGroup>
 
    <ItemGroup>
