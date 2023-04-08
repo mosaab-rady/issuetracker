@@ -3,6 +3,7 @@ using issuetracker.Aws;
 using issuetracker.Database;
 using issuetracker.Email;
 using issuetracker.Entities;
+using issuetracker.Hubs;
 using issuetracker.notification;
 using issuetracker.Services;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +36,7 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
+builder.Services.AddSignalR();
 
 /// Nuget Packeges required
 /// 1) $ dotnet add package Microsoft.EntityFrameworkCore.Design
@@ -123,5 +125,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<NotificationHub>("/api/hubs/notification");
 
 app.Run();
