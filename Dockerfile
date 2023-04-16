@@ -20,6 +20,8 @@ COPY ./issuetracker.Dtos/issuetracker.Dtos.csproj ./issuetracker.Dtos/
 COPY ./issuetracker.ViewModels/issuetracker.ViewModels.csproj ./issuetracker.ViewModels/
 COPY ./issuetracker.Database/issuetracker.Database.csproj ./issuetracker.Database/
 COPY ./issuetracker.Services/issuetracker.Services.csproj ./issuetracker.Services/
+COPY ./issuetracker.notification/issuetracker.notification.csproj ./issuetracker.notification/
+COPY ./issuetracker.Hubs/issuetracker.Hubs.csproj ./issuetracker.Hubs/
 
 
 RUN dotnet restore ./issuetracker.Api/issuetracker.Api.csproj
@@ -33,6 +35,8 @@ COPY ./issuetracker.Dtos ./issuetracker.Dtos
 COPY ./issuetracker.Database ./issuetracker.Database
 COPY ./issuetracker.ViewModels ./issuetracker.ViewModels
 COPY ./issuetracker.Services ./issuetracker.Services
+COPY ./issuetracker.notification ./issuetracker.notification
+COPY ./issuetracker.Hubs ./issuetracker.Hubs
 
 
 WORKDIR "/src/issuetracker.Api"
