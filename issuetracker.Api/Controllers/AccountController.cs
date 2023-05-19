@@ -83,12 +83,12 @@ public class AccountController : ControllerBase
 			statusCode: StatusCodes.Status400BadRequest);
 		}
 
-		if (user != null && !user.EmailConfirmed && (await userManager.CheckPasswordAsync(user, model.Password)))
-		{
-			return Problem(
-				detail: "Email not confirmed yet.",
-				statusCode: StatusCodes.Status400BadRequest);
-		}
+		// if (user != null && !user.EmailConfirmed && (await userManager.CheckPasswordAsync(user, model.Password)))
+		// {
+		// 	return Problem(
+		// 		detail: "Email not confirmed yet.",
+		// 		statusCode: StatusCodes.Status400BadRequest);
+		// }
 
 		var result = await signInManager.PasswordSignInAsync(user, model.Password, isPersistent: model.RememberMe, lockoutOnFailure: false);
 
@@ -160,32 +160,32 @@ public class AccountController : ControllerBase
 			await userManager.AddToRoleAsync(user, "member");
 		}
 
-		string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+		// string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
 
-		string code = HttpUtility.UrlEncode(token);
+		// string code = HttpUtility.UrlEncode(token);
 
-		string url = configuration["UI:Url"];
+		// string url = configuration["UI:Url"];
 
-		string confiramtionLink = $"{url}/email-confirmed?userId={user.Id}&token={code}";
+		// string confiramtionLink = $"{url}/email-confirmed?userId={user.Id}&token={code}";
 
 
 		// var confiramtionLink = Url.Action("EmailConfirmed", "/Account", new { userId = user.Id, token = token }, Request.Scheme);
 
 
 		// send Email
-		try
-		{
-			await emailSender.SendConfirmationLink(user.Email, confiramtionLink);
-		}
-		catch (System.Exception)
-		{
-			await userManager.DeleteAsync(user);
-			await s3Client.DeleteImage(user.Image);
+		// try
+		// {
+		// 	await emailSender.SendConfirmationLink(user.Email, confiramtionLink);
+		// }
+		// catch (System.Exception)
+		// {
+		// 	await userManager.DeleteAsync(user);
+		// 	await s3Client.DeleteImage(user.Image);
 
-			return Problem(
-				detail: "we can not send you a verification email please try later!!",
-				statusCode: StatusCodes.Status500InternalServerError);
-		}
+		// 	return Problem(
+		// 		detail: "we can not send you a verification email please try later!!",
+		// 		statusCode: StatusCodes.Status500InternalServerError);
+		// }
 
 
 		// send notification to managers
@@ -203,7 +203,7 @@ public class AccountController : ControllerBase
 		return Ok(new
 		{
 			statusCode = StatusCodes.Status200OK,
-			detail = "thank you for signing up. please confirm your email. we sent you a message."
+			detail = "thank you for signing up."
 		});
 
 	}
