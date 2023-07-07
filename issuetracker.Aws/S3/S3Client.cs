@@ -9,6 +9,7 @@ namespace issuetracker.Aws;
 public class S3Client : IS3Client
 {
 	private readonly IConfiguration configuration;
+	private readonly string BucketName;
 	public AmazonS3Client amazonS3 { get; set; }
 	public S3Client(IConfiguration configuration)
 	{
@@ -17,6 +18,8 @@ public class S3Client : IS3Client
 			awsAccessKeyId: configuration["AWS:AccessKeyId"],
 			awsSecretAccessKey: configuration["AWS:SecretAccessKey"],
 			region: Amazon.RegionEndpoint.GetBySystemName(configuration["AWS:Region"]));
+
+		this.BucketName = this.configuration["AWS:BucketName"];
 	}
 
 	public async Task<string> UploadImage(IFormFile model, string name)
@@ -29,7 +32,7 @@ public class S3Client : IS3Client
 
 		var request = new PutObjectRequest
 		{
-			BucketName = "mosaabportofoliobucket",
+			BucketName = BucketName,
 			Key = uniqueFileName,
 			InputStream = outStream
 		};
@@ -43,7 +46,7 @@ public class S3Client : IS3Client
 
 	public async Task DeleteImage(string name)
 	{
-		await amazonS3.DeleteObjectAsync("mosaabportofoliobucket", name);
+		await amazonS3.DeleteObjectAsync(BucketName, name);
 
 	}
 }

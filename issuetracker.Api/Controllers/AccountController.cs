@@ -120,7 +120,9 @@ public class AccountController : ControllerBase
 					detail: "Image field must be an image.",
 					statusCode: StatusCodes.Status400BadRequest);
 			}
-			imageUrl = await ProcessUploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
+			string uniqueImageName = await ProcessUploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
+
+			imageUrl = $"https://{configuration["AWS:BucketName"]}.s3.amazonaws.com/{uniqueImageName}";
 		}
 
 		AppUser user = new()
