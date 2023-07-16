@@ -4,6 +4,7 @@ using issuetracker.Database;
 using issuetracker.Email;
 using issuetracker.Entities;
 using issuetracker.Hubs;
+using issuetracker.Images;
 using issuetracker.notification;
 using issuetracker.Services;
 using Microsoft.AspNetCore.Identity;
@@ -72,6 +73,7 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 builder.Services.AddTransient<IS3Client, S3Client>();
+builder.Services.AddTransient<IImageMethods, ImageMehods>();
 builder.Services.AddTransient<INotificationMethods, NotificationMethods>();
 
 
