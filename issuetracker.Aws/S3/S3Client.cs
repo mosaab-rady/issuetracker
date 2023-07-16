@@ -10,7 +10,7 @@ public class S3Client : IS3Client
 {
 	private readonly IConfiguration configuration;
 	private readonly string BucketName;
-	public AmazonS3Client amazonS3 { get; set; }
+	private readonly AmazonS3Client amazonS3;
 	public S3Client(IConfiguration configuration)
 	{
 		this.configuration = configuration;
@@ -47,6 +47,5 @@ public class S3Client : IS3Client
 	public async Task DeleteImage(string name)
 	{
 		await amazonS3.DeleteObjectAsync(BucketName, name);
-
 	}
 }
