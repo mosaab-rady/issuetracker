@@ -1,9 +1,8 @@
-using System.Web;
 using AutoMapper;
-using issuetracker.Aws;
 using issuetracker.Dtos;
 using issuetracker.Email;
 using issuetracker.Entities;
+using issuetracker.Images;
 using issuetracker.notification;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +20,7 @@ public class AccountController : ControllerBase
 	private readonly IEmailSender emailSender;
 	private readonly IMapper mapper;
 	private readonly IConfiguration configuration;
-	private readonly IS3Client s3Client;
+	private readonly IImageMethods imageMethods;
 
 	private readonly INotificationMethods notificationMethods;
 
@@ -32,8 +31,8 @@ public class AccountController : ControllerBase
 		IEmailSender emailSender,
 		IMapper mapper,
 		IConfiguration configuration,
-		IS3Client s3Client,
-		INotificationMethods notificationMethods)
+		INotificationMethods notificationMethods,
+		IImageMethods imageMethods)
 	{
 		this.userManager = userManager;
 		this.roleManager = roleManager;
@@ -41,8 +40,8 @@ public class AccountController : ControllerBase
 		this.emailSender = emailSender;
 		this.mapper = mapper;
 		this.configuration = configuration;
-		this.s3Client = s3Client;
 		this.notificationMethods = notificationMethods;
+		this.imageMethods = imageMethods;
 	}
 
 	[HttpGet("isAuthenticted")]
@@ -120,7 +119,7 @@ public class AccountController : ControllerBase
 					detail: "Image field must be an image.",
 					statusCode: StatusCodes.Status400BadRequest);
 			}
-			string uniqueImageName = await ProcessUploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
+			string uniqueImageName = await imageMethods.UploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
 
 			imageUrl = $"https://{configuration["AWS:BucketName"]}.s3.amazonaws.com/{uniqueImageName}";
 		}
@@ -140,7 +139,7 @@ public class AccountController : ControllerBase
 		{
 			if (model.Image != null)
 			{
-				await DeleteImageAsync(imageUrl);
+				await imageMethods.DeleteImage(imageUrl);
 			}
 			List<string> errors = new List<string>();
 			foreach (var err in result.Errors)
@@ -267,29 +266,6 @@ public class AccountController : ControllerBase
 			statusCode = StatusCodes.Status200OK,
 			detail = "You confirmed your email successfully"
 		});
-	}
-
-
-	private async Task<string> ProcessUploadImage(IFormFile model, string name)
-	{
-		return await s3Client.UploadImage(model, name);
-
-		// string uniqueFileName = $"{name}-{DateTimeOffset.UtcNow.Ticks}.jpeg";
-		// string FilePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img", uniqueFileName);
-
-		// using var image = Image.Load(model.OpenReadStream());
-		// image.Mutate(img => img.Resize(250, 250));
-		// await image.SaveAsJpegAsync(FilePath);
-
-		// return uniqueFileName;
-	}
-
-	private async Task DeleteImageAsync(string filename)
-	{
-		await s3Client.DeleteImage(filename);
-
-		// string filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img", filename);
-		// System.IO.File.Delete(filePath);
 	}
 
 }
