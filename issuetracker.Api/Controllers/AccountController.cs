@@ -318,9 +318,83 @@ public class AccountController : ControllerBase
 		return Ok(new
 		{
 			statusCode = StatusCodes.Status200OK,
-			detail = "updated image successfully."
+			detail = "Updated image successfully."
 		});
 
+	}
+
+
+
+	[Authorize]
+	[HttpPost("editName")]
+	public async Task<IActionResult> EditName(EditNameDto editNameDto)
+	{
+		// get user
+		AppUser siggnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
+
+
+		// update user info
+		siggnedInUser.FirstName = editNameDto.FirstName;
+		siggnedInUser.LastName = editNameDto.LastName;
+
+
+		IdentityResult result = await userManager.UpdateAsync(siggnedInUser);
+
+		// if failed return err
+		if (!result.Succeeded)
+		{
+			List<string> errors = new List<string>();
+			foreach (var err in result.Errors)
+			{
+				errors.Add(err.Description);
+			}
+			return BadRequest(error: new { errors = errors });
+		}
+
+
+		// return ok
+		return Ok(new
+		{
+			statusCode = StatusCodes.Status200OK,
+			detail = "Updated name successfully."
+		});
+
+	}
+
+
+
+	// change password
+	[Authorize]
+	[HttpPost("changePassword")]
+	public async Task<IActionResult> ChangePassword(ChangePasswordDto changePasswordDto)
+	{
+		// get current user
+		AppUser signnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
+
+		// confirm old password and change to new password
+		IdentityResult result = await userManager.ChangePasswordAsync(
+				signnedInUser,
+				changePasswordDto.OldPassword,
+				changePasswordDto.NewPassword);
+
+		// check result
+		if (!result.Succeeded)
+		{
+			List<string> errors = new List<string>();
+			foreach (var err in result.Errors)
+			{
+				errors.Add(err.Description);
+			}
+			return BadRequest(error: new { errors = errors });
+		}
+
+
+		// return
+		return Ok(new
+		{
+			statusCode = StatusCodes.Status200OK,
+			detail = "Updated Password successfully."
+		});
 	}
 
 }
