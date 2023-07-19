@@ -142,6 +142,7 @@ public class UsersController : ControllerBase
 	[HttpDelete("{id}")]
 	public async Task<IActionResult> DeleteUserById(string id)
 	{
+		// get user
 		AppUser appUser = await userManager.FindByIdAsync(id);
 
 		if (appUser is null)
@@ -151,13 +152,17 @@ public class UsersController : ControllerBase
 				statusCode: StatusCodes.Status404NotFound);
 		}
 
+		// delete user
 		var result = await userManager.DeleteAsync(appUser);
 
 		if (!result.Succeeded)
 		{
 			return Problem();
 		}
+
+		// delete image
 		await imageMethods.DeleteImage(appUser.Image);
+
 		return NoContent();
 	}
 
