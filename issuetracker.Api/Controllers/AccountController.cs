@@ -119,9 +119,9 @@ public class AccountController : ControllerBase
 					detail: "Image field must be an image.",
 					statusCode: StatusCodes.Status400BadRequest);
 			}
-			string uniqueImageName = await imageMethods.UploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
+			imageUrl = await imageMethods.UploadImage(model.Image, $"{model.FirstName}--{model.LastName}");
 
-			imageUrl = $"https://{configuration["AWS:BucketName"]}.s3.amazonaws.com/{uniqueImageName}";
+
 		}
 
 		AppUser user = new()
@@ -266,6 +266,61 @@ public class AccountController : ControllerBase
 			statusCode = StatusCodes.Status200OK,
 			detail = "You confirmed your email successfully"
 		});
+	}
+
+
+
+	// edit user image
+	[Authorize]
+	[HttpPost("editImage")]
+	public async Task<IActionResult> EditImage([FromForm] EditImageDto editImageDto)
+	{
+		// get the signned in user
+		var signnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
+		string oldImage = signnedInUser.Image;
+
+
+		// make sure the field is image
+		if (!editImageDto.Image.ContentType.StartsWith("image"))
+		{
+			return Problem(
+				detail: "Image field must be an Image.",
+				statusCode: StatusCodes.Status400BadRequest);
+		}
+
+		// upload the image 
+		string newImageUrl = await imageMethods.UploadImage(editImageDto.Image, $"{signnedInUser.FirstName}--{signnedInUser.LastName}");
+
+		// update user info
+		signnedInUser.Image = newImageUrl;
+
+		IdentityResult result = await userManager.UpdateAsync(signnedInUser);
+
+		// if result is not succeeded delete the image and return bad request
+		if (!result.Succeeded)
+		{
+			// delete image
+			await imageMethods.DeleteImage(newImageUrl);
+
+			// return bad request with errors
+			List<string> errors = new List<string>();
+			foreach (var err in result.Errors)
+			{
+				errors.Add(err.Description);
+			}
+			return BadRequest(error: new { errors = errors });
+		}
+
+		//delete the old image 
+		await imageMethods.DeleteImage(oldImage);
+
+
+		return Ok(new
+		{
+			statusCode = StatusCodes.Status200OK,
+			detail = "updated image successfully."
+		});
+
 	}
 
 }
