@@ -273,7 +273,7 @@ public class AccountController : ControllerBase
 	// edit user image
 	[Authorize]
 	[HttpPost("editImage")]
-	public async Task<IActionResult> EditImage([FromForm] EditImageDto editImageDto)
+	public async Task<ActionResult<UserDto>> EditImage([FromForm] EditImageDto editImageDto)
 	{
 		// get the signned in user
 		var signnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
@@ -312,14 +312,19 @@ public class AccountController : ControllerBase
 		}
 
 		//delete the old image 
-		await imageMethods.DeleteImage(oldImage);
-
-
-		return Ok(new
+		// use try catch because there is an error in aws account
+		try
 		{
-			statusCode = StatusCodes.Status200OK,
-			detail = "Updated image successfully."
-		});
+			await imageMethods.DeleteImage(oldImage);
+		}
+		catch { }
+
+
+		// return userDto
+		UserDto userDto = mapper.Map<UserDto>(signnedInUser);
+		userDto.Roles = (await userManager.GetRolesAsync(signnedInUser)).ToList();
+
+		return userDto;
 
 	}
 
@@ -327,18 +332,18 @@ public class AccountController : ControllerBase
 
 	[Authorize]
 	[HttpPost("editName")]
-	public async Task<IActionResult> EditName(EditNameDto editNameDto)
+	public async Task<ActionResult<UserDto>> EditName(EditNameDto editNameDto)
 	{
 		// get user
-		AppUser siggnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
+		AppUser signnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
 
 
 		// update user info
-		siggnedInUser.FirstName = editNameDto.FirstName;
-		siggnedInUser.LastName = editNameDto.LastName;
+		signnedInUser.FirstName = editNameDto.FirstName;
+		signnedInUser.LastName = editNameDto.LastName;
 
 
-		IdentityResult result = await userManager.UpdateAsync(siggnedInUser);
+		IdentityResult result = await userManager.UpdateAsync(signnedInUser);
 
 		// if failed return err
 		if (!result.Succeeded)
@@ -351,13 +356,11 @@ public class AccountController : ControllerBase
 			return BadRequest(error: new { errors = errors });
 		}
 
+		// return userDto
+		UserDto userDto = mapper.Map<UserDto>(signnedInUser);
+		userDto.Roles = (await userManager.GetRolesAsync(signnedInUser)).ToList();
 
-		// return ok
-		return Ok(new
-		{
-			statusCode = StatusCodes.Status200OK,
-			detail = "Updated name successfully."
-		});
+		return userDto;
 
 	}
 
@@ -366,7 +369,7 @@ public class AccountController : ControllerBase
 	// change password
 	[Authorize]
 	[HttpPost("changePassword")]
-	public async Task<IActionResult> ChangePassword(ChangePasswordDto changePasswordDto)
+	public async Task<ActionResult<UserDto>> ChangePassword(ChangePasswordDto changePasswordDto)
 	{
 		// get current user
 		AppUser signnedInUser = await userManager.FindByEmailAsync(User.Identity.Name);
@@ -389,12 +392,11 @@ public class AccountController : ControllerBase
 		}
 
 
-		// return
-		return Ok(new
-		{
-			statusCode = StatusCodes.Status200OK,
-			detail = "Updated Password successfully."
-		});
+		// return userDto
+		UserDto userDto = mapper.Map<UserDto>(signnedInUser);
+		userDto.Roles = (await userManager.GetRolesAsync(signnedInUser)).ToList();
+
+		return userDto;
 	}
 
 }
